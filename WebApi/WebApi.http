@@ -1,0 +1,15 @@
+@WebApi_HostAddress = http://localhost:5091
+
+GET {{WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST {{WebApi_HostAddress}}/api/ai/generate
+Content-Type: application/json
+
+{
+  "prompt": "Hello, what is 2+2?"
+}
+
+###

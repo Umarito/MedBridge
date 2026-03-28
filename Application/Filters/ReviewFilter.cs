@@ -1,0 +1,10 @@
+public class ReviewFilter
+{
+    public int? DoctorId{get;set;}
+    public int? PatientId{get;set;}
+    public int? ConsultationId{get;set;}
+    public int? Rating{get;set;}
+    public string? Comment{get;set;}
+    public bool? IsAnonymous{get;set;}
+    public bool? IsModerated{get;set;}
+}

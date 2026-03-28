@@ -1,0 +1,229 @@
+<style>
+.dm-wrap { padding: 16px 0; font-family: var(--font-sans); }
+.dm-legend { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.dm-legend span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+.dm-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.dm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.dm-module { border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; overflow: hidden; }
+.dm-module-header { padding: 7px 12px; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.dm-entity { display: flex; align-items: center; gap: 8px; padding: 5px 12px; cursor: pointer; transition: background 0.12s; font-size: 13px; color: var(--color-text-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.dm-entity:last-child { border-bottom: none; }
+.dm-entity:hover { background: var(--color-background-secondary); }
+.dm-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dm-req  { background: #1D9E75; }
+.dm-opt  { background: #E8A020; }
+.dm-cnt  { margin-left: auto; font-size: 11px; color: var(--color-text-tertiary); }
+.dm-detail { display: none; padding: 12px 14px; border-top: 0.5px solid var(--color-border-tertiary); font-size: 12px; color: var(--color-text-secondary); line-height: 1.8; background: var(--color-background-secondary); }
+.dm-detail.open { display: block; }
+.dm-field { display: flex; gap: 6px; }
+.dm-fname { color: var(--color-text-primary); font-weight: 500; min-width: 150px; }
+.dm-ftype { color: #1D9E75; font-family: var(--font-mono); font-size: 11px; }
+.dm-ftype.opt-type { color: #E8A020; }
+.dm-fdefault { color: var(--color-text-tertiary); font-size: 11px; margin-left: auto; }
+.dm-active { background: var(--color-background-secondary); }
+</style>
+<div class="dm-wrap">
+  <div class="dm-legend">
+    <span><span class="dm-legend-dot" style="background:#1D9E75"></span> Required (MVP)</span>
+    <span><span class="dm-legend-dot" style="background:#E8A020"></span> Optional (future)</span>
+    <span style="color:var(--color-text-tertiary);font-size:11px">Нажмите на сущность чтобы увидеть поля</span>
+  </div>
+  <div class="dm-grid" id="grid"></div>
+</div>
+<script>
+const modules = [
+  { name: "Identity", entities: [
+    { name: "User", req: true, fields: [
+      ["Id","Guid"],["FirstName","string"],["LastName","string"],["MiddleName","string?","null"],
+      ["PhoneNumber","string"],["Email","string?","null"],["PasswordHash","string"],
+      ["DateOfBirth","DateTime?","null"],["Gender","Gender"],["AvatarUrl","string?","null"],
+      ["Role","UserRole"],["Language","Language","Russian"],["IsActive","bool","true"],
+      ["IsPhoneVerified","bool","false"],["CreatedAt","DateTime"],["UpdatedAt","DateTime?","null"]
+    ]}
+  ]},
+  { name: "Patients", entities: [
+    { name: "Patient", req: true, fields: [
+      ["Id","Guid"],["UserId","Guid"],["BloodType","BloodType?","null"],
+      ["Height","decimal?","null"],["Weight","decimal?","null"],
+      ["Allergies","string?","null"],["ChronicDiseases","string?","null"],
+      ["EmergencyContactName","string?","null"],["EmergencyContactPhone","string?","null"],
+      ["IsMigrantFamilyMember","bool","false"]
+    ]},
+    { name: "FamilyMember", req: false, fields: [
+      ["Id","Guid"],["OwnerId","Guid"],["FirstName","string"],["LastName","string"],
+      ["DateOfBirth","DateTime?","null"],["Gender","Gender"],
+      ["Relationship","FamilyRelationship"],["PhoneNumber","string?","null"]
+    ]}
+  ]},
+  { name: "Doctors", entities: [
+    { name: "Specialization", req: true, fields: [
+      ["Id","Guid"],["NameRu","string"],["NameTj","string?","null"],
+      ["NameUz","string?","null"],["IconUrl","string?","null"],["IsActive","bool","true"]
+    ]},
+    { name: "Doctor", req: true, fields: [
+      ["Id","Guid"],["UserId","Guid"],["SpecializationId","Guid"],
+      ["ClinicId","Guid?","null"],["LicenseNumber","string"],["ExperienceYears","int","0"],
+      ["Education","string"],["About","string?","null"],["ConsultationPrice","decimal"],
+      ["IsAvailableOnline","bool","true"],["IsVerified","bool","false"],
+      ["Rating","decimal","0"],["TotalReviews","int","0"],["TotalConsultations","int","0"]
+    ]}
+  ]},
+  { name: "Clinics", entities: [
+    { name: "Clinic", req: true, fields: [
+      ["Id","Guid"],["Name","string"],["Address","string"],["City","string"],
+      ["PhoneNumber","string"],["Email","string?","null"],["Description","string?","null"],
+      ["LogoUrl","string?","null"],["Latitude","decimal?","null"],["Longitude","decimal?","null"],
+      ["IsVerified","bool","false"],["IsActive","bool","true"]
+    ]}
+  ]},
+  { name: "Appointments", entities: [
+    { name: "DoctorSchedule", req: true, fields: [
+      ["Id","Guid"],["DoctorId","Guid"],["DayOfWeek","DayOfWeek"],
+      ["StartTime","TimeSpan"],["EndTime","TimeSpan"],
+      ["SlotDurationMinutes","int","30"],["IsActive","bool","true"]
+    ]},
+    { name: "Appointment", req: true, fields: [
+      ["Id","Guid"],["PatientId","Guid"],["DoctorId","Guid"],
+      ["ClinicId","Guid?","null"],["FamilyMemberId","Guid?","null"],
+      ["ScheduledAt","DateTime"],["Type","AppointmentType"],
+      ["Status","AppointmentStatus","Pending"],["Reason","string?","null"],
+      ["Notes","string?","null"],["CancellationReason","string?","null"],
+      ["Price","decimal"],["CreatedAt","DateTime"]
+    ]}
+  ]},
+  { name: "Consultations", entities: [
+    { name: "Consultation", req: true, fields: [
+      ["Id","Guid"],["AppointmentId","Guid"],["DoctorId","Guid"],["PatientId","Guid"],
+      ["StartedAt","DateTime?","null"],["EndedAt","DateTime?","null"],
+      ["DurationMinutes","int?","null"],["Status","ConsultationStatus","Waiting"],
+      ["DoctorNotes","string?","null"],["Diagnosis","string?","null"],
+      ["Recommendations","string?","null"],["VideoRoomId","string?","null"]
+    ]},
+    { name: "Message", req: true, fields: [
+      ["Id","Guid"],["ConsultationId","Guid"],["SenderId","Guid"],
+      ["SenderRole","UserRole"],["Content","string"],["Type","MessageType","Text"],
+      ["AttachmentUrl","string?","null"],["SentAt","DateTime"],["IsRead","bool","false"]
+    ]}
+  ]},
+  { name: "Prescriptions", entities: [
+    { name: "Prescription", req: true, fields: [
+      ["Id","Guid"],["ConsultationId","Guid"],["DoctorId","Guid"],["PatientId","Guid"],
+      ["IssuedAt","DateTime"],["ExpiresAt","DateTime"],
+      ["Status","PrescriptionStatus","Active"],["Notes","string?","null"],["QrCode","string?","null"]
+    ]},
+    { name: "PrescriptionItem", req: true, fields: [
+      ["Id","Guid"],["PrescriptionId","Guid"],["DrugName","string"],
+      ["DrugId","Guid?","null"],["Dosage","string"],["Frequency","string"],
+      ["DurationDays","int"],["Instructions","string?","null"],["Quantity","int","1"]
+    ]}
+  ]},
+  { name: "MedRecords", entities: [
+    { name: "MedicalRecord", req: true, fields: [
+      ["Id","Guid"],["PatientId","Guid"],["Title","string"],["Type","MedicalRecordType"],
+      ["Description","string?","null"],["FileUrl","string?","null"],["FileSize","long?","null"],
+      ["MimeType","string?","null"],["RecordDate","DateTime"],["DoctorId","Guid?","null"],
+      ["ConsultationId","Guid?","null"],["IsSharedWithDoctor","bool","false"]
+    ]},
+    { name: "Diagnosis", req: false, fields: [
+      ["Id","Guid"],["PatientId","Guid"],["ConsultationId","Guid?","null"],
+      ["DoctorId","Guid"],["IcdCode","string?","null"],["Name","string"],
+      ["Description","string?","null"],["DiagnosedAt","DateTime"],
+      ["Status","DiagnosisStatus","Active"]
+    ]}
+  ]},
+  { name: "Reviews", entities: [
+    { name: "Review", req: true, fields: [
+      ["Id","Guid"],["DoctorId","Guid"],["PatientId","Guid"],["ConsultationId","Guid"],
+      ["Rating","int"],["Comment","string?","null"],
+      ["IsAnonymous","bool","false"],["IsModerated","bool","false"],["CreatedAt","DateTime"]
+    ]}
+  ]},
+  { name: "Payments", entities: [
+    { name: "Payment", req: true, fields: [
+      ["Id","Guid"],["PayerId","Guid"],["Amount","decimal"],["Currency","string","\"TJS\""],
+      ["Status","PaymentStatus","Pending"],["Method","PaymentMethod"],
+      ["ReferenceType","PaymentReferenceType"],["ReferenceId","Guid"],
+      ["ExternalTransactionId","string?","null"],["CreatedAt","DateTime"],
+      ["PaidAt","DateTime?","null"],["FailureReason","string?","null"]
+    ]}
+  ]},
+  { name: "Notifications", entities: [
+    { name: "Notification", req: true, fields: [
+      ["Id","Guid"],["UserId","Guid"],["Title","string"],["Body","string"],
+      ["Type","NotificationType"],["IsRead","bool","false"],["CreatedAt","DateTime"],
+      ["Data","string?","null"],["ReferenceId","Guid?","null"]
+    ]}
+  ]},
+  { name: "Pharmacy ⚡", entities: [
+    { name: "Pharmacy", req: false, fields: [
+      ["Id","Guid"],["Name","string"],["Address","string"],["City","string"],
+      ["PhoneNumber","string"],["WorkingHours","string?","null"],
+      ["Latitude","decimal?","null"],["Longitude","decimal?","null"],
+      ["IsActive","bool","true"],["IsVerified","bool","false"]
+    ]},
+    { name: "Drug", req: false, fields: [
+      ["Id","Guid"],["Name","string"],["GenericName","string?","null"],
+      ["Manufacturer","string?","null"],["Category","DrugCategory"],
+      ["Form","DrugForm"],["Dosage","string?","null"],
+      ["RequiresPrescription","bool","false"],["ImageUrl","string?","null"]
+    ]},
+    { name: "PharmacyDrug", req: false, fields: [
+      ["Id","Guid"],["PharmacyId","Guid"],["DrugId","Guid"],["Price","decimal"],
+      ["IsAvailable","bool","true"],["StockQuantity","int?","null"],["LastUpdatedAt","DateTime"]
+    ]}
+  ]}
+];
+
+let openEntity = null;
+
+function render() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  modules.forEach(mod => {
+    const card = document.createElement('div');
+    card.className = 'dm-module';
+    const header = document.createElement('div');
+    header.className = 'dm-module-header';
+    header.textContent = mod.name;
+    card.appendChild(header);
+    mod.entities.forEach(ent => {
+      const row = document.createElement('div');
+      row.className = 'dm-entity' + (openEntity === ent ? ' dm-active' : '');
+      const dot = document.createElement('span');
+      dot.className = 'dm-dot ' + (ent.req ? 'dm-req' : 'dm-opt');
+      const name = document.createElement('span');
+      name.textContent = ent.name;
+      const cnt = document.createElement('span');
+      cnt.className = 'dm-cnt';
+      cnt.textContent = ent.fields.length + ' fields';
+      row.appendChild(dot); row.appendChild(name); row.appendChild(cnt);
+
+      const detail = document.createElement('div');
+      detail.className = 'dm-detail' + (openEntity === ent ? ' open' : '');
+      ent.fields.forEach(f => {
+        const fd = document.createElement('div');
+        fd.className = 'dm-field';
+        const fn = document.createElement('span'); fn.className = 'dm-fname'; fn.textContent = f[0];
+        const ft = document.createElement('span');
+        ft.className = 'dm-ftype' + (f[1].includes('?') ? ' opt-type' : '');
+        ft.textContent = f[1];
+        fd.appendChild(fn); fd.appendChild(ft);
+        if (f[2]) {
+          const fd2 = document.createElement('span'); fd2.className = 'dm-fdefault'; fd2.textContent = '= ' + f[2];
+          fd.appendChild(fd2);
+        }
+        detail.appendChild(fd);
+      });
+
+      row.onclick = () => {
+        openEntity = openEntity === ent ? null : ent;
+        render();
+      };
+      card.appendChild(row);
+      card.appendChild(detail);
+    });
+    grid.appendChild(card);
+  });
+}
+render();
+</script>

@@ -1,0 +1,882 @@
+{
+  "User": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<User?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByPhoneAsync",
+      "params": "string phone",
+      "ret": "Task<User?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByEmailAsync",
+      "params": "string email",
+      "ret": "Task<User?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "User user",
+      "ret": "Task<User>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "User user",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "DeactivateAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "ExistsByPhoneAsync",
+      "params": "string phone",
+      "ret": "Task<bool>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "ChangePasswordAsync",
+      "params": "Guid id, string newHash",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Patient": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Patient?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByUserIdAsync",
+      "params": "Guid userId",
+      "ret": "Task<Patient?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetWithUserAsync",
+      "params": "Guid patientId",
+      "ret": "Task<PatientWithUserDto?>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Patient patient",
+      "ret": "Task<Patient>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "Patient patient",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "FamilyMember": [
+    {
+      "name": "GetByOwnerIdAsync",
+      "params": "Guid ownerId",
+      "ret": "Task<IEnumerable<FamilyMember>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<FamilyMember?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "FamilyMember member",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "FamilyMember member",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "DeleteAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Specialization": [
+    {
+      "name": "GetAllActiveAsync",
+      "params": "",
+      "ret": "Task<IEnumerable<Specialization>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Specialization?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Specialization spec",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "Specialization spec",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Doctor": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Doctor?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetWithDetailsAsync",
+      "params": "Guid id",
+      "ret": "Task<DoctorDetailsDto?>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetPagedAsync",
+      "params": "DoctorFilterParams filter",
+      "ret": "Task<PagedResult<DoctorDto>>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetByClinicIdAsync",
+      "params": "Guid clinicId",
+      "ret": "Task<IEnumerable<Doctor>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetBySpecializationAsync",
+      "params": "Guid specializationId",
+      "ret": "Task<IEnumerable<Doctor>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Doctor doctor",
+      "ret": "Task<Doctor>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "Doctor doctor",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "VerifyAsync",
+      "params": "Guid doctorId",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateRatingAsync",
+      "params": "Guid id, decimal rating, int total",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Clinic": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Clinic?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetPagedAsync",
+      "params": "ClinicFilterParams filter",
+      "ret": "Task<PagedResult<Clinic>>",
+      "tool": "Dapper",
+      "join": false
+    },
+    {
+      "name": "GetByCityAsync",
+      "params": "string city",
+      "ret": "Task<IEnumerable<Clinic>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Clinic clinic",
+      "ret": "Task<Clinic>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "Clinic clinic",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "VerifyAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "DeactivateAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "DoctorSchedule": [
+    {
+      "name": "GetByDoctorIdAsync",
+      "params": "Guid doctorId",
+      "ret": "Task<IEnumerable<DoctorSchedule>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByDoctorAndDayAsync",
+      "params": "Guid doctorId, DayOfWeek day",
+      "ret": "Task<DoctorSchedule?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpsertAsync",
+      "params": "DoctorSchedule schedule",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "DeleteAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Appointment": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Appointment?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetWithDetailsAsync",
+      "params": "Guid id",
+      "ret": "Task<AppointmentDetailsDto?>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetByPatientAsync",
+      "params": "Guid patientId, AppointmentStatus? status, int page, int size",
+      "ret": "Task<PagedResult<Appointment>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByDoctorAsync",
+      "params": "Guid doctorId, DateTime date",
+      "ret": "Task<IEnumerable<Appointment>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetUpcomingByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<Appointment>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Appointment appointment",
+      "ret": "Task<Appointment>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateStatusAsync",
+      "params": "Guid id, AppointmentStatus status",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CancelAsync",
+      "params": "Guid id, string reason",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "HasConflictAsync",
+      "params": "Guid doctorId, DateTime scheduledAt",
+      "ret": "Task<bool>",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Consultation": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Consultation?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByAppointmentIdAsync",
+      "params": "Guid appointmentId",
+      "ret": "Task<Consultation?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetWithMessagesAsync",
+      "params": "Guid id",
+      "ret": "Task<ConsultationWithMessagesDto?>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetHistoryByPatientAsync",
+      "params": "Guid patientId, int page, int size",
+      "ret": "Task<PagedResult<ConsultationDto>>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetHistoryByDoctorAsync",
+      "params": "Guid doctorId, int page, int size",
+      "ret": "Task<PagedResult<ConsultationDto>>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Consultation consultation",
+      "ret": "Task<Consultation>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "StartAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "EndAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateNotesAsync",
+      "params": "Guid id, string notes, string? diagnosis, string? recommendations",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Message": [
+    {
+      "name": "GetByConsultationIdAsync",
+      "params": "Guid consultationId, int page, int size",
+      "ret": "Task<PagedResult<Message>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetLatestAsync",
+      "params": "Guid consultationId, int count",
+      "ret": "Task<IEnumerable<Message>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Message message",
+      "ret": "Task<Message>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "MarkAsReadAsync",
+      "params": "Guid consultationId, Guid readerId",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetUnreadCountAsync",
+      "params": "Guid consultationId, Guid userId",
+      "ret": "Task<int>",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Prescription": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Prescription?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetWithItemsAsync",
+      "params": "Guid id",
+      "ret": "Task<PrescriptionDto?>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<Prescription>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetActiveByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<Prescription>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByConsultationAsync",
+      "params": "Guid consultationId",
+      "ret": "Task<Prescription?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateWithItemsAsync",
+      "params": "Prescription prescription, List<PrescriptionItem> items",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateStatusAsync",
+      "params": "Guid id, PrescriptionStatus status",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "PrescriptionItem": [
+    {
+      "name": "GetByPrescriptionIdAsync",
+      "params": "Guid prescriptionId",
+      "ret": "Task<IEnumerable<PrescriptionItem>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateRangeAsync",
+      "params": "IEnumerable<PrescriptionItem> items",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "MedicalRecord": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<MedicalRecord?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByPatientAsync",
+      "params": "Guid patientId, MedicalRecordType? type",
+      "ret": "Task<IEnumerable<MedicalRecord>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetSharedWithDoctorAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<MedicalRecord>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByConsultationAsync",
+      "params": "Guid consultationId",
+      "ret": "Task<IEnumerable<MedicalRecord>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "MedicalRecord record",
+      "ret": "Task<MedicalRecord>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateShareStatusAsync",
+      "params": "Guid id, bool isShared",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "DeleteAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetTotalSizeByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<long>",
+      "tool": "Dapper",
+      "join": false
+    }
+  ],
+  "Diagnosis": [
+    {
+      "name": "GetByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<Diagnosis>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetActiveByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<Diagnosis>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Diagnosis diagnosis",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateStatusAsync",
+      "params": "Guid id, DiagnosisStatus status",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Review": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Review?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByDoctorAsync",
+      "params": "Guid doctorId, int page, int size",
+      "ret": "Task<PagedResult<Review>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByPatientAsync",
+      "params": "Guid patientId",
+      "ret": "Task<IEnumerable<Review>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "ExistsForConsultationAsync",
+      "params": "Guid consultationId",
+      "ret": "Task<bool>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Review review",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetAverageRatingAsync",
+      "params": "Guid doctorId",
+      "ret": "Task<decimal>",
+      "tool": "Dapper",
+      "join": false
+    },
+    {
+      "name": "GetRatingDistributionAsync",
+      "params": "Guid doctorId",
+      "ret": "Task<Dictionary<int,int>>",
+      "tool": "Dapper",
+      "join": false
+    },
+    {
+      "name": "ModerateAsync",
+      "params": "Guid id, bool isApproved",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Payment": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Payment?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByReferenceAsync",
+      "params": "Guid referenceId, PaymentReferenceType type",
+      "ret": "Task<Payment?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByPayerAsync",
+      "params": "Guid payerId, int page, int size",
+      "ret": "Task<PagedResult<Payment>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Payment payment",
+      "ret": "Task<Payment>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateStatusAsync",
+      "params": "Guid id, PaymentStatus status, string? externalId",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetTotalSpentAsync",
+      "params": "Guid patientId",
+      "ret": "Task<decimal>",
+      "tool": "Dapper",
+      "join": false
+    },
+    {
+      "name": "GetRevenueByDoctorAsync",
+      "params": "Guid doctorId, DateTime from, DateTime to",
+      "ret": "Task<decimal>",
+      "tool": "Dapper",
+      "join": false
+    }
+  ],
+  "Notification": [
+    {
+      "name": "GetByUserAsync",
+      "params": "Guid userId, int page, int size",
+      "ret": "Task<PagedResult<Notification>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetUnreadCountAsync",
+      "params": "Guid userId",
+      "ret": "Task<int>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Notification notification",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateRangeAsync",
+      "params": "IEnumerable<Notification> items",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "MarkAsReadAsync",
+      "params": "Guid id",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "MarkAllAsReadAsync",
+      "params": "Guid userId",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Pharmacy": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Pharmacy?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetByCityAsync",
+      "params": "string city",
+      "ret": "Task<IEnumerable<Pharmacy>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "GetNearbyAsync",
+      "params": "decimal lat, decimal lon, decimal radiusKm",
+      "ret": "Task<IEnumerable<Pharmacy>>",
+      "tool": "Dapper",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Pharmacy pharmacy",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAsync",
+      "params": "Pharmacy pharmacy",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "Drug": [
+    {
+      "name": "GetByIdAsync",
+      "params": "Guid id",
+      "ret": "Task<Drug?>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "SearchAsync",
+      "params": "string query, DrugCategory? category",
+      "ret": "Task<IEnumerable<Drug>>",
+      "tool": "Dapper",
+      "join": false
+    },
+    {
+      "name": "GetByNameAsync",
+      "params": "string name",
+      "ret": "Task<IEnumerable<Drug>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "CreateAsync",
+      "params": "Drug drug",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ],
+  "PharmacyDrug": [
+    {
+      "name": "GetAvailableByDrugAsync",
+      "params": "Guid drugId",
+      "ret": "Task<IEnumerable<PharmacyDrugDto>>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetAvailableInCityAsync",
+      "params": "Guid drugId, string city",
+      "ret": "Task<IEnumerable<PharmacyDrugDto>>",
+      "tool": "Dapper",
+      "join": true
+    },
+    {
+      "name": "GetByPharmacyIdAsync",
+      "params": "Guid pharmacyId",
+      "ret": "Task<IEnumerable<PharmacyDrug>>",
+      "tool": "EF",
+      "join": false
+    },
+    {
+      "name": "UpdateAvailabilityAsync",
+      "params": "Guid pharmacyId, Guid drugId, bool isAvailable, decimal price",
+      "ret": "Task",
+      "tool": "EF",
+      "join": false
+    }
+  ]
+}

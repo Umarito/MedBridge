@@ -1,0 +1,285 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:500px;font-family:var(--font-sans);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.sidebar{border-right:0.5px solid var(--color-border-tertiary);overflow-y:auto;background:var(--color-background-secondary)}
+.mod-label{padding:8px 12px 4px;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-tertiary)}
+.ent-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 12px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border:none;background:none;text-align:left;gap:6px;border-left:2px solid transparent}
+.ent-btn:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.ent-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);border-left-color:#1D9E75;font-weight:500}
+.ent-btn.opt-ent{color:var(--color-text-tertiary)}
+.ent-btn.opt-ent.active{border-left-color:#E8A020}
+.cnt-badge{font-size:10px;color:var(--color-text-tertiary);background:var(--color-background-tertiary);padding:1px 6px;border-radius:10px;flex-shrink:0}
+.main{padding:16px;overflow-y:auto;background:var(--color-background-primary)}
+.entity-header{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.entity-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.opt-tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#FFF3DC;color:#633806}
+.methods-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.methods-table th{text-align:left;padding:6px 10px;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.methods-table td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top}
+.methods-table tr:last-child td{border-bottom:none}
+.methods-table tr:hover td{background:var(--color-background-secondary)}
+.mname{font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);font-weight:500}
+.mreturn{font-family:var(--font-mono);font-size:11px;color:#185FA5}
+.mdesc{color:var(--color-text-secondary);font-size:12px;line-height:1.5}
+.tool-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.ef{background:#E1F5EE;color:#085041}
+.dapper{background:#EEEDFE;color:#3C3489}
+.join-tag{display:inline-block;font-size:10px;padding:1px 5px;border-radius:3px;background:#FAEEDA;color:#633806;margin-left:4px}
+.legend{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+</style>
+<div class="app" id="app">
+<div class="sidebar" id="sidebar"></div>
+<div class="main" id="main"></div>
+</div>
+<script>
+const EF='EF Core', DP='Dapper';
+const modules=[
+{name:'Identity',entities:[
+{name:'User',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<User?>',desc:'Получить пользователя по первичному ключу',tool:EF},
+{m:'GetByPhoneAsync',params:'string phone',ret:'Task<User?>',desc:'Найти по номеру телефона — основной способ логина в Таджикистане',tool:EF},
+{m:'GetByEmailAsync',params:'string email',ret:'Task<User?>',desc:'Найти по email (альтернативный логин)',tool:EF},
+{m:'CreateAsync',params:'User user',ret:'Task<User>',desc:'Создать нового пользователя при регистрации',tool:EF},
+{m:'UpdateAsync',params:'User user',ret:'Task',desc:'Обновить поля профиля (имя, аватар, язык)',tool:EF},
+{m:'DeactivateAsync',params:'Guid id',ret:'Task',desc:'Мягкое удаление: IsActive = false, данные сохраняются',tool:EF},
+{m:'ExistsByPhoneAsync',params:'string phone',ret:'Task<bool>',desc:'Проверить уникальность телефона перед регистрацией',tool:EF},
+{m:'ChangePasswordAsync',params:'Guid id, string newHash',ret:'Task',desc:'Обновить только хэш пароля без загрузки всей сущности',tool:EF},
+]}
+]},
+{name:'Patients',entities:[
+{name:'Patient',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Patient?>',desc:'Получить профиль пациента по ID',tool:EF},
+{m:'GetByUserIdAsync',params:'Guid userId',ret:'Task<Patient?>',desc:'Найти профиль пациента через UserId — используется после аутентификации',tool:EF},
+{m:'GetWithUserAsync',params:'Guid patientId',ret:'Task<PatientWithUserDto?>',desc:'JOIN с таблицей Users — имя, телефон + медданные в одном запросе для карточки врача',tool:DP,join:true},
+{m:'CreateAsync',params:'Patient patient',ret:'Task<Patient>',desc:'Создать профиль пациента (вызывается сразу после регистрации User)',tool:EF},
+{m:'UpdateAsync',params:'Patient patient',ret:'Task',desc:'Обновить медданные: вес, рост, аллергии, хронические болезни',tool:EF},
+]},
+{name:'FamilyMember',opt:true,methods:[
+{m:'GetByOwnerIdAsync',params:'Guid ownerId',ret:'Task<IEnumerable<FamilyMember>>',desc:'Получить всех членов семьи пользователя (функция для мигрантов)',tool:EF},
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<FamilyMember?>',desc:'Получить конкретного члена семьи',tool:EF},
+{m:'CreateAsync',params:'FamilyMember member',ret:'Task',desc:'Добавить члена семьи в профиль',tool:EF},
+{m:'UpdateAsync',params:'FamilyMember member',ret:'Task',desc:'Обновить данные члена семьи',tool:EF},
+{m:'DeleteAsync',params:'Guid id',ret:'Task',desc:'Удалить члена семьи из профиля',tool:EF},
+]}
+]},
+{name:'Doctors',entities:[
+{name:'Specialization',opt:false,methods:[
+{m:'GetAllActiveAsync',params:'',ret:'Task<IEnumerable<Specialization>>',desc:'Получить все активные специализации — для главного экрана и фильтров поиска',tool:EF},
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Specialization?>',desc:'Получить одну специализацию по ID',tool:EF},
+{m:'CreateAsync',params:'Specialization spec',ret:'Task',desc:'Добавить новую специализацию (только SuperAdmin)',tool:EF},
+{m:'UpdateAsync',params:'Specialization spec',ret:'Task',desc:'Обновить название или иконку специализации',tool:EF},
+]},
+{name:'Doctor',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Doctor?>',desc:'Получить базовые данные врача по ID',tool:EF},
+{m:'GetWithDetailsAsync',params:'Guid id',ret:'Task<DoctorDetailsDto?>',desc:'JOIN: Doctor + User (имя) + Specialization + Clinic — полная карточка врача на странице профиля',tool:DP,join:true},
+{m:'GetPagedAsync',params:'DoctorFilterParams filter',ret:'Task<PagedResult<DoctorDto>>',desc:'Поиск врачей: фильтр по специализации, городу, цене, рейтингу, языку + JOIN с User. Сложный динамический SQL',tool:DP,join:true},
+{m:'GetByClinicIdAsync',params:'Guid clinicId',ret:'Task<IEnumerable<Doctor>>',desc:'Врачи конкретной клиники для страницы клиники',tool:EF},
+{m:'GetBySpecializationAsync',params:'Guid specializationId',ret:'Task<IEnumerable<Doctor>>',desc:'Все врачи определённой специализации',tool:EF},
+{m:'CreateAsync',params:'Doctor doctor',ret:'Task<Doctor>',desc:'Создать профиль врача после регистрации',tool:EF},
+{m:'UpdateAsync',params:'Doctor doctor',ret:'Task',desc:'Обновить описание, цену, доступность онлайн',tool:EF},
+{m:'VerifyAsync',params:'Guid doctorId',ret:'Task',desc:'Установить IsVerified = true после проверки документов модератором',tool:EF},
+{m:'UpdateRatingAsync',params:'Guid id, decimal rating, int total',ret:'Task',desc:'Обновить денормализованный рейтинг и счётчик отзывов — вызывается после каждого нового Review',tool:EF},
+]}
+]},
+{name:'Clinics',entities:[
+{name:'Clinic',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Clinic?>',desc:'Получить клинику по ID',tool:EF},
+{m:'GetPagedAsync',params:'ClinicFilterParams filter',ret:'Task<PagedResult<Clinic>>',desc:'Список клиник с фильтром по городу, рейтингу — динамический SQL',tool:DP},
+{m:'GetByCityAsync',params:'string city',ret:'Task<IEnumerable<Clinic>>',desc:'Все активные клиники в городе',tool:EF},
+{m:'CreateAsync',params:'Clinic clinic',ret:'Task<Clinic>',desc:'Зарегистрировать клинику',tool:EF},
+{m:'UpdateAsync',params:'Clinic clinic',ret:'Task',desc:'Обновить данные клиники',tool:EF},
+{m:'VerifyAsync',params:'Guid id',ret:'Task',desc:'Верифицировать клинику',tool:EF},
+{m:'DeactivateAsync',params:'Guid id',ret:'Task',desc:'Деактивировать клинику: IsActive = false',tool:EF},
+]}
+]},
+{name:'Appointments',entities:[
+{name:'DoctorSchedule',opt:false,methods:[
+{m:'GetByDoctorIdAsync',params:'Guid doctorId',ret:'Task<IEnumerable<DoctorSchedule>>',desc:'Всё расписание врача — 7 записей (по одной на каждый день недели)',tool:EF},
+{m:'GetByDoctorAndDayAsync',params:'Guid doctorId, DayOfWeek day',ret:'Task<DoctorSchedule?>',desc:'Расписание врача на конкретный день — для генерации слотов',tool:EF},
+{m:'UpsertAsync',params:'DoctorSchedule schedule',ret:'Task',desc:'Создать если нет / обновить если есть — удобно при настройке расписания',tool:EF},
+{m:'DeleteAsync',params:'Guid id',ret:'Task',desc:'Удалить расписание на день (врач не работает по этому дню)',tool:EF},
+]},
+{name:'Appointment',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Appointment?>',desc:'Получить запись по ID',tool:EF},
+{m:'GetWithDetailsAsync',params:'Guid id',ret:'Task<AppointmentDetailsDto?>',desc:'JOIN: Appointment + Doctor + User(doctor) + Patient + User(patient) + Clinic — полная карточка записи',tool:DP,join:true},
+{m:'GetByPatientAsync',params:'Guid patientId, AppointmentStatus? status, int page, int size',ret:'Task<PagedResult<Appointment>>',desc:'История записей пациента с фильтром по статусу и пагинацией',tool:EF},
+{m:'GetByDoctorAsync',params:'Guid doctorId, DateTime date',ret:'Task<IEnumerable<Appointment>>',desc:'Записи врача на конкретную дату — для расписания рабочего дня',tool:EF},
+{m:'GetUpcomingByPatientAsync',params:'Guid patientId',ret:'Task<IEnumerable<Appointment>>',desc:'Предстоящие записи пациента — для главного экрана (ближайшие 5)',tool:EF},
+{m:'CreateAsync',params:'Appointment appointment',ret:'Task<Appointment>',desc:'Создать запись (вызывается после блокировки TimeSlot в транзакции)',tool:EF},
+{m:'UpdateStatusAsync',params:'Guid id, AppointmentStatus status',ret:'Task',desc:'Обновить только статус без загрузки всей сущности',tool:EF},
+{m:'CancelAsync',params:'Guid id, string reason',ret:'Task',desc:'Отменить запись: Status = Cancelled, CancellationReason = reason',tool:EF},
+{m:'HasConflictAsync',params:'Guid doctorId, DateTime scheduledAt',ret:'Task<bool>',desc:'Проверить нет ли другой Confirmed/Pending записи на это же время — защита от двойной записи',tool:EF},
+]}
+]},
+{name:'Consultations',entities:[
+{name:'Consultation',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Consultation?>',desc:'Получить консультацию по ID',tool:EF},
+{m:'GetByAppointmentIdAsync',params:'Guid appointmentId',ret:'Task<Consultation?>',desc:'Найти консультацию по записи — один к одному',tool:EF},
+{m:'GetWithMessagesAsync',params:'Guid id',ret:'Task<ConsultationWithMessagesDto?>',desc:'JOIN: Consultation + последние 50 Messages + Doctor + Patient — для открытия чата',tool:DP,join:true},
+{m:'GetHistoryByPatientAsync',params:'Guid patientId, int page, int size',ret:'Task<PagedResult<ConsultationDto>>',desc:'История консультаций пациента с JOIN на врача и специализацию',tool:DP,join:true},
+{m:'GetHistoryByDoctorAsync',params:'Guid doctorId, int page, int size',ret:'Task<PagedResult<ConsultationDto>>',desc:'История консультаций врача с JOIN на пациента',tool:DP,join:true},
+{m:'CreateAsync',params:'Consultation consultation',ret:'Task<Consultation>',desc:'Создать консультацию при подтверждении записи',tool:EF},
+{m:'StartAsync',params:'Guid id',ret:'Task',desc:'Начать: StartedAt = UtcNow, Status = Active',tool:EF},
+{m:'EndAsync',params:'Guid id',ret:'Task',desc:'Завершить: EndedAt = UtcNow, вычислить DurationMinutes',tool:EF},
+{m:'UpdateNotesAsync',params:'Guid id, string notes, string? diagnosis, string? recommendations',ret:'Task',desc:'Врач заполняет итоги консультации',tool:EF},
+]},
+{name:'Message',opt:false,methods:[
+{m:'GetByConsultationIdAsync',params:'Guid consultationId, int page, int size',ret:'Task<PagedResult<Message>>',desc:'Загрузить сообщения чата с пагинацией (новые первые)',tool:EF},
+{m:'GetLatestAsync',params:'Guid consultationId, int count',ret:'Task<IEnumerable<Message>>',desc:'Последние N сообщений — для превью чата в списке консультаций',tool:EF},
+{m:'CreateAsync',params:'Message message',ret:'Task<Message>',desc:'Отправить сообщение (SignalR публикует событие после записи)',tool:EF},
+{m:'MarkAsReadAsync',params:'Guid consultationId, Guid readerId',ret:'Task',desc:'Bulk UPDATE: IsRead = true для всех непрочитанных сообщений от другой стороны',tool:EF},
+{m:'GetUnreadCountAsync',params:'Guid consultationId, Guid userId',ret:'Task<int>',desc:'Счётчик непрочитанных — для бейджа на иконке чата',tool:EF},
+]}
+]},
+{name:'Prescriptions',entities:[
+{name:'Prescription',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Prescription?>',desc:'Получить рецепт по ID',tool:EF},
+{m:'GetWithItemsAsync',params:'Guid id',ret:'Task<PrescriptionDto?>',desc:'JOIN: Prescription + все PrescriptionItem — полный рецепт для отображения и QR',tool:DP,join:true},
+{m:'GetByPatientAsync',params:'Guid patientId',ret:'Task<IEnumerable<Prescription>>',desc:'Все рецепты пациента включая истёкшие',tool:EF},
+{m:'GetActiveByPatientAsync',params:'Guid patientId',ret:'Task<IEnumerable<Prescription>>',desc:'Только активные рецепты (Status=Active и ExpiresAt > UtcNow)',tool:EF},
+{m:'GetByConsultationAsync',params:'Guid consultationId',ret:'Task<Prescription?>',desc:'Рецепт выданный на конкретной консультации',tool:EF},
+{m:'CreateWithItemsAsync',params:'Prescription prescription, List<PrescriptionItem> items',ret:'Task',desc:'Создать рецепт + все его позиции в одной транзакции EF',tool:EF},
+{m:'UpdateStatusAsync',params:'Guid id, PrescriptionStatus status',ret:'Task',desc:'Обновить статус: Active→Used при отпуске в аптеке',tool:EF},
+]},
+{name:'PrescriptionItem',opt:false,methods:[
+{m:'GetByPrescriptionIdAsync',params:'Guid prescriptionId',ret:'Task<IEnumerable<PrescriptionItem>>',desc:'Все позиции рецепта (обычно управляется через агрегат Prescription)',tool:EF},
+{m:'CreateRangeAsync',params:'IEnumerable<PrescriptionItem> items',ret:'Task',desc:'Bulk insert позиций рецепта (вызывается из CreateWithItemsAsync)',tool:EF},
+]}
+]},
+{name:'MedRecords',entities:[
+{name:'MedicalRecord',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<MedicalRecord?>',desc:'Получить запись по ID',tool:EF},
+{m:'GetByPatientAsync',params:'Guid patientId, MedicalRecordType? type',ret:'Task<IEnumerable<MedicalRecord>>',desc:'Все медицинские документы пациента с фильтром по типу',tool:EF},
+{m:'GetSharedWithDoctorAsync',params:'Guid patientId',ret:'Task<IEnumerable<MedicalRecord>>',desc:'Документы помеченные IsSharedWithDoctor = true — видны врачу на консультации',tool:EF},
+{m:'GetByConsultationAsync',params:'Guid consultationId',ret:'Task<IEnumerable<MedicalRecord>>',desc:'Документы прикреплённые к конкретной консультации',tool:EF},
+{m:'CreateAsync',params:'MedicalRecord record',ret:'Task<MedicalRecord>',desc:'Загрузить новый документ (файл уже в MinIO, здесь только метаданные)',tool:EF},
+{m:'UpdateShareStatusAsync',params:'Guid id, bool isShared',ret:'Task',desc:'Разрешить/запретить врачу видеть этот документ',tool:EF},
+{m:'DeleteAsync',params:'Guid id',ret:'Task',desc:'Удалить запись из БД (удаление файла из MinIO — отдельная операция в сервисе)',tool:EF},
+{m:'GetTotalSizeByPatientAsync',params:'Guid patientId',ret:'Task<long>',desc:'SUM(FileSize) — для проверки квоты хранилища пациента',tool:DP},
+]},
+{name:'Diagnosis',opt:true,methods:[
+{m:'GetByPatientAsync',params:'Guid patientId',ret:'Task<IEnumerable<Diagnosis>>',desc:'Все диагнозы пациента включая хронические',tool:EF},
+{m:'GetActiveByPatientAsync',params:'Guid patientId',ret:'Task<IEnumerable<Diagnosis>>',desc:'Только активные и хронические диагнозы',tool:EF},
+{m:'CreateAsync',params:'Diagnosis diagnosis',ret:'Task',desc:'Зафиксировать диагноз после консультации',tool:EF},
+{m:'UpdateStatusAsync',params:'Guid id, DiagnosisStatus status',ret:'Task',desc:'Изменить статус диагноза: Active→Resolved (вылечился)',tool:EF},
+]}
+]},
+{name:'Reviews',entities:[
+{name:'Review',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Review?>',desc:'Получить отзыв по ID',tool:EF},
+{m:'GetByDoctorAsync',params:'Guid doctorId, int page, int size',ret:'Task<PagedResult<Review>>',desc:'Отзывы врача с пагинацией (только прошедшие модерацию)',tool:EF},
+{m:'GetByPatientAsync',params:'Guid patientId',ret:'Task<IEnumerable<Review>>',desc:'Отзывы написанные пациентом',tool:EF},
+{m:'ExistsForConsultationAsync',params:'Guid consultationId',ret:'Task<bool>',desc:'Проверить не оставил ли пациент отзыв об этой консультации — защита от дублей',tool:EF},
+{m:'CreateAsync',params:'Review review',ret:'Task',desc:'Создать отзыв (после этого обновить денормализованный рейтинг в Doctor)',tool:EF},
+{m:'GetAverageRatingAsync',params:'Guid doctorId',ret:'Task<decimal>',desc:'SELECT AVG(Rating) — агрегат для пересчёта рейтинга врача',tool:DP},
+{m:'GetRatingDistributionAsync',params:'Guid doctorId',ret:'Task<Dictionary<int,int>>',desc:'GROUP BY Rating COUNT(*) — распределение звёзд (1★..5★) для графика',tool:DP},
+{m:'ModerateAsync',params:'Guid id, bool isApproved',ret:'Task',desc:'Пройти модерацию: IsModerated = true или удалить нарушающий отзыв',tool:EF},
+]}
+]},
+{name:'Payments',entities:[
+{name:'Payment',opt:false,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Payment?>',desc:'Получить платёж по ID',tool:EF},
+{m:'GetByReferenceAsync',params:'Guid referenceId, PaymentReferenceType type',ret:'Task<Payment?>',desc:'Найти платёж по записи/консультации — проверить оплачено ли',tool:EF},
+{m:'GetByPayerAsync',params:'Guid payerId, int page, int size',ret:'Task<PagedResult<Payment>>',desc:'История платежей пользователя с пагинацией',tool:EF},
+{m:'CreateAsync',params:'Payment payment',ret:'Task<Payment>',desc:'Создать запись о платеже (статус Pending)',tool:EF},
+{m:'UpdateStatusAsync',params:'Guid id, PaymentStatus status, string? externalId',ret:'Task',desc:'Обновить статус от payment-провайдера (Korona Pay, Alif) и сохранить внешний ID',tool:EF},
+{m:'GetTotalSpentAsync',params:'Guid patientId',ret:'Task<decimal>',desc:'SUM(Amount) WHERE Status=Completed — суммарные расходы на лечение',tool:DP},
+{m:'GetRevenueByDoctorAsync',params:'Guid doctorId, DateTime from, DateTime to',ret:'Task<decimal>',desc:'Доход врача за период — для дашборда врача',tool:DP},
+]}
+]},
+{name:'Notifications',entities:[
+{name:'Notification',opt:false,methods:[
+{m:'GetByUserAsync',params:'Guid userId, int page, int size',ret:'Task<PagedResult<Notification>>',desc:'Уведомления пользователя, новые первые',tool:EF},
+{m:'GetUnreadCountAsync',params:'Guid userId',ret:'Task<int>',desc:'Счётчик непрочитанных — для бейджа на колокольчике',tool:EF},
+{m:'CreateAsync',params:'Notification notification',ret:'Task',desc:'Создать одно уведомление',tool:EF},
+{m:'CreateRangeAsync',params:'IEnumerable<Notification> items',ret:'Task',desc:'Bulk insert — например уведомить всех пациентов врача об изменении расписания',tool:EF},
+{m:'MarkAsReadAsync',params:'Guid id',ret:'Task',desc:'Прочитать одно уведомление',tool:EF},
+{m:'MarkAllAsReadAsync',params:'Guid userId',ret:'Task',desc:'UPDATE WHERE UserId=userId AND IsRead=false — прочитать всё разом',tool:EF},
+]}
+]},
+{name:'Pharmacy',entities:[
+{name:'Pharmacy',opt:true,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Pharmacy?>',desc:'Получить аптеку по ID',tool:EF},
+{m:'GetByCityAsync',params:'string city',ret:'Task<IEnumerable<Pharmacy>>',desc:'Аптеки в городе',tool:EF},
+{m:'GetNearbyAsync',params:'decimal lat, decimal lon, decimal radiusKm',ret:'Task<IEnumerable<Pharmacy>>',desc:'Ближайшие аптеки — геозапрос через PostGIS или формулу Haversine в сыром SQL',tool:DP},
+{m:'CreateAsync',params:'Pharmacy pharmacy',ret:'Task',desc:'Подключить аптеку к платформе',tool:EF},
+{m:'UpdateAsync',params:'Pharmacy pharmacy',ret:'Task',desc:'Обновить данные аптеки',tool:EF},
+]},
+{name:'Drug',opt:true,methods:[
+{m:'GetByIdAsync',params:'Guid id',ret:'Task<Drug?>',desc:'Получить лекарство по ID',tool:EF},
+{m:'SearchAsync',params:'string query, DrugCategory? category',ret:'Task<IEnumerable<Drug>>',desc:'Полнотекстовый поиск по названию — pg_trgm или ILIKE, динамический SQL',tool:DP},
+{m:'GetByNameAsync',params:'string name',ret:'Task<IEnumerable<Drug>>',desc:'Найти по точному названию (генерик и бренд)',tool:EF},
+{m:'CreateAsync',params:'Drug drug',ret:'Task',desc:'Добавить лекарство в каталог',tool:EF},
+]},
+{name:'PharmacyDrug',opt:true,methods:[
+{m:'GetAvailableByDrugAsync',params:'Guid drugId',ret:'Task<IEnumerable<PharmacyDrugDto>>',desc:'JOIN: PharmacyDrug + Pharmacy — все аптеки где есть это лекарство с ценами',tool:DP,join:true},
+{m:'GetAvailableInCityAsync',params:'Guid drugId, string city',ret:'Task<IEnumerable<PharmacyDrugDto>>',desc:'JOIN: PharmacyDrug + Pharmacy WHERE city — лекарство в конкретном городе',tool:DP,join:true},
+{m:'GetByPharmacyIdAsync',params:'Guid pharmacyId',ret:'Task<IEnumerable<PharmacyDrug>>',desc:'Весь ассортимент аптеки',tool:EF},
+{m:'UpdateAvailabilityAsync',params:'Guid pharmacyId, Guid drugId, bool isAvailable, decimal price',ret:'Task',desc:'Аптека обновляет остатки и цены — INSERT ON CONFLICT UPDATE',tool:EF},
+]}
+]},
+];
+
+let current=modules[0].entities[0];
+
+function buildSidebar(){
+  const sb=document.getElementById('sidebar');
+  sb.innerHTML='';
+  modules.forEach(mod=>{
+    const lbl=document.createElement('div');
+    lbl.className='mod-label';
+    lbl.textContent=mod.name;
+    sb.appendChild(lbl);
+    mod.entities.forEach(ent=>{
+      const btn=document.createElement('button');
+      btn.className='ent-btn'+(ent.opt?' opt-ent':'')+(ent===current?' active':'');
+      btn.innerHTML=`<span>${ent.name}</span><span class="cnt-badge">${ent.methods.length}</span>`;
+      btn.onclick=()=>{current=ent;buildSidebar();buildMain();};
+      sb.appendChild(btn);
+    });
+  });
+}
+
+function buildMain(){
+  const main=document.getElementById('main');
+  const ent=current;
+  main.innerHTML=`
+  <div class="entity-header">
+    <span class="entity-title">${ent.name}</span>
+    ${ent.opt?'<span class="opt-tag">optional</span>':''}
+  </div>
+  <div class="legend">
+    <span><span class="tool-badge ef">EF Core</span> — удобно, LINQ, ChangeTracker</span>
+    <span><span class="tool-badge dapper">Dapper</span> — сырой SQL, быстрее для JOIN/агрегатов</span>
+    <span><span class="join-tag">JOIN</span> — запрос к нескольким таблицам</span>
+  </div>
+  <table class="methods-table">
+    <thead><tr>
+      <th style="width:38%">Метод</th>
+      <th style="width:14%">Возврат</th>
+      <th style="width:38%">Что делает</th>
+      <th style="width:10%">Инструмент</th>
+    </tr></thead>
+    <tbody>${ent.methods.map(m=>`
+    <tr>
+      <td>
+        <span class="mname">${m.m}</span><br>
+        <span style="font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-mono)">(${m.params||''})</span>
+      </td>
+      <td><span class="mreturn">${m.ret}</span></td>
+      <td><span class="mdesc">${m.desc}</span></td>
+      <td>
+        <span class="tool-badge ${m.tool===EF?'ef':'dapper'}">${m.tool}</span>
+        ${m.join?'<span class="join-tag">JOIN</span>':''}
+      </td>
+    </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+buildSidebar();
+buildMain();
+</script>
